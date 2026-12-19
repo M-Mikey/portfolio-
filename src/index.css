@@ -1,3 +1,45 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal-shown {
+  opacity: 1;
+  transform: none;
+}
+
+.hero-in {
+  animation: hero-in 0.7s ease both;
+}
+
+.hero-in:nth-child(2) { animation-delay: 0.08s; }
+.hero-in:nth-child(3) { animation-delay: 0.16s; }
+.hero-in:nth-child(4) { animation-delay: 0.24s; }
+.hero-in:nth-child(5) { animation-delay: 0.32s; }
+
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 0.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.15) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at top right, black 10%, transparent 65%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-shown, .hero-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+}

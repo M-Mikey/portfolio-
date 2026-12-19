@@ -1,26 +1,80 @@
-import { useEffect, useState } from 'react';
-import { Download, ExternalLink, Github, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
-import { education, experience, profile, projects, skills, stats } from './data';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  ChevronDown,
+  Download,
+  ExternalLink,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+  Moon,
+  Phone,
+  Sun,
+} from 'lucide-react';
+import { caseStudies, education, experience, profile, projects, skills, stats } from './data';
 
 const sections = [
   { id: 'about', label: 'About' },
+  { id: 'case-studies', label: 'Case Studies' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
-  { id: 'education', label: 'Education' },
   { id: 'contact', label: 'Contact' },
 ];
 
-function SectionHeading({ children }) {
+function useTheme() {
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('theme');
+    if (saved) return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))];
+}
+
+function Reveal({ children, className = '' }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="mb-8 flex items-center gap-4">
-      <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-blue-800">{children}</h2>
-      <div className="h-px flex-1 bg-slate-300" />
+    <div ref={ref} className={`reveal ${shown ? 'reveal-shown' : ''} ${className}`}>
+      {children}
     </div>
   );
 }
 
-function Header() {
+function SectionHeading({ children }) {
+  return (
+    <div className="mb-8 flex items-center gap-4">
+      <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-blue-800 dark:text-blue-400">{children}</h2>
+      <div className="h-px flex-1 bg-slate-300 dark:bg-slate-700" />
+    </div>
+  );
+}
+
+function Header({ theme, onToggleTheme }) {
   const [active, setActive] = useState('about');
 
   useEffect(() => {
@@ -38,29 +92,41 @@ function Header() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3">
-        <a href="#top" className="font-bold tracking-tight text-slate-900">
+        <a href="#top" className="font-bold tracking-tight text-slate-900 dark:text-white">
           {profile.name}
         </a>
-        <nav className="hidden gap-6 text-sm md:flex">
+        <nav className="hidden gap-6 text-sm lg:flex">
           {sections.map(({ id, label }) => (
             <a
               key={id}
               href={`#${id}`}
-              className={`transition-colors hover:text-blue-800 ${active === id ? 'font-semibold text-blue-800' : 'text-slate-600'}`}
+              className={`transition-colors hover:text-blue-800 dark:hover:text-blue-400 ${
+                active === id ? 'font-semibold text-blue-800 dark:text-blue-400' : 'text-slate-600 dark:text-slate-400'
+              }`}
             >
               {label}
             </a>
           ))}
         </nav>
-        <a
-          href={profile.resume}
-          download
-          className="inline-flex items-center gap-2 rounded-md bg-blue-800 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-900"
-        >
-          <Download size={16} /> Resume
-        </a>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="rounded-md p-2 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          <a
+            href={profile.resume}
+            download
+            className="inline-flex items-center gap-2 rounded-md bg-blue-800 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500"
+          >
+            <Download size={16} /> Resume
+          </a>
+        </div>
       </div>
     </header>
   );
@@ -76,46 +142,50 @@ function Hero() {
   ];
 
   return (
-    <section id="top" className="border-b border-slate-200 bg-white">
-      <div className="mx-auto max-w-5xl px-6 py-20 md:py-28">
-        <h1 className="text-5xl font-extrabold uppercase tracking-tight text-slate-900 md:text-7xl">
+    <section id="top" className="relative overflow-hidden border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+      <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="relative mx-auto max-w-5xl px-6 py-20 md:py-28">
+        <p className="hero-in mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" /> Open to full-stack roles
+        </p>
+        <h1 className="hero-in text-5xl font-extrabold uppercase tracking-tight text-slate-900 dark:text-white md:text-7xl">
           {profile.name}
         </h1>
-        <p className="mt-4 text-xl font-medium text-blue-800 md:text-2xl">
+        <p className="hero-in mt-4 text-xl font-medium text-blue-800 dark:text-blue-400 md:text-2xl">
           {profile.title} <span className="text-slate-400">|</span> {profile.tagline}
         </p>
-        <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-600">
+        <ul className="hero-in mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-600 dark:text-slate-400">
           {contacts.map(({ icon, text, href }) => {
             const Icon = icon;
             return (
-            <li key={text} className="flex items-center gap-2">
-              <Icon size={16} className="text-blue-800" />
-              {href ? (
-                <a
-                  href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel="noreferrer"
-                  className="hover:text-blue-800 hover:underline"
-                >
-                  {text}
-                </a>
-              ) : (
-                text
-              )}
-            </li>
+              <li key={text} className="flex items-center gap-2">
+                <Icon size={16} className="text-blue-800 dark:text-blue-400" />
+                {href ? (
+                  <a
+                    href={href}
+                    target={href.startsWith('http') ? '_blank' : undefined}
+                    rel="noreferrer"
+                    className="hover:text-blue-800 hover:underline dark:hover:text-blue-400"
+                  >
+                    {text}
+                  </a>
+                ) : (
+                  text
+                )}
+              </li>
             );
           })}
         </ul>
-        <div className="mt-10 flex flex-wrap gap-3">
+        <div className="hero-in mt-10 flex flex-wrap gap-3">
           <a
-            href="#experience"
-            className="rounded-md bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-700"
+            href="#case-studies"
+            className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
           >
-            View experience
+            See my work <ArrowRight size={16} />
           </a>
           <a
             href={`mailto:${profile.email}`}
-            className="rounded-md border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:border-blue-800 hover:text-blue-800"
+            className="rounded-md border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:border-blue-800 hover:text-blue-800 dark:border-slate-700 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
           >
             Get in touch
           </a>
@@ -128,17 +198,124 @@ function Hero() {
 function About() {
   return (
     <section id="about" className="scroll-mt-20">
-      <SectionHeading>Summary</SectionHeading>
-      <p className="max-w-3xl text-lg leading-relaxed text-slate-700">{profile.summary}</p>
+      <Reveal>
+        <SectionHeading>Summary</SectionHeading>
+        <p className="max-w-3xl text-lg leading-relaxed text-slate-700 dark:text-slate-300">{profile.summary}</p>
+      </Reveal>
       <dl className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
         {stats.map(({ value, label }) => (
-          <div key={label} className="rounded-lg border border-slate-200 bg-white p-5">
-            <dt className="sr-only">{label}</dt>
-            <dd className="text-3xl font-extrabold text-blue-800">{value}</dd>
-            <p className="mt-1 text-sm text-slate-600">{label}</p>
-          </div>
+          <Reveal key={label}>
+            <div className="h-full rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+              <dt className="sr-only">{label}</dt>
+              <dd className="text-3xl font-extrabold text-blue-800 dark:text-blue-400">{value}</dd>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{label}</p>
+            </div>
+          </Reveal>
         ))}
       </dl>
+    </section>
+  );
+}
+
+function FlowDiagram({ steps }) {
+  return (
+    <ol className="flex flex-col items-stretch gap-2 md:flex-row md:items-center">
+      {steps.map((step, i) => (
+        <li key={step} className="flex flex-col items-center gap-2 md:flex-1 md:flex-row">
+          <span className="w-full rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-center text-xs font-semibold text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200">
+            {step}
+          </span>
+          {i < steps.length - 1 && (
+            <ArrowRight size={16} className="shrink-0 rotate-90 text-slate-400 md:rotate-0" aria-hidden="true" />
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function CaseStudy({ study, open, onToggle }) {
+  const panelId = `${study.id}-details`;
+  return (
+    <article className="overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
+      <div className="p-6 md:p-8">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{study.client}</p>
+        <h3 className="mt-2 text-xl font-bold text-slate-900 dark:text-white md:text-2xl">{study.title}</h3>
+        <p className="mt-2 text-slate-700 dark:text-slate-300">{study.headline}</p>
+        <div className="mt-5 grid grid-cols-3 gap-3">
+          {study.results.map(({ value, label }) => (
+            <div key={label} className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800">
+              <p className="text-lg font-extrabold text-blue-800 dark:text-blue-400 md:text-xl">{value}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-400">{label}</p>
+            </div>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-800 hover:underline dark:text-blue-400"
+        >
+          {open ? 'Hide case study' : 'Read case study'}
+          <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+      </div>
+      <div id={panelId} hidden={!open} className="border-t border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-950 md:p-8">
+        <div className="grid gap-8 md:grid-cols-2">
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">The problem</h4>
+            <p className="mt-2 text-slate-700 dark:text-slate-300">{study.problem}</p>
+            <h4 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">My role</h4>
+            <p className="mt-2 text-slate-700 dark:text-slate-300">{study.role}</p>
+            <p className="mt-2 text-sm font-medium text-blue-800 dark:text-blue-400">{study.stack.join(' · ')}</p>
+          </div>
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">What I did</h4>
+            <ul className="mt-2 list-disc space-y-2 pl-5 text-slate-700 marker:text-blue-800 dark:text-slate-300 dark:marker:text-blue-400">
+              {study.approach.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <h4 className="mt-8 text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">Architecture</h4>
+        <div className="mt-3">
+          <FlowDiagram steps={study.flow} />
+        </div>
+        {study.github && (
+          <a
+            href={study.github}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-blue-800 dark:text-slate-300 dark:hover:text-blue-400"
+          >
+            <Github size={16} /> View the code
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function CaseStudies() {
+  const [openId, setOpenId] = useState(null);
+  return (
+    <section id="case-studies" className="scroll-mt-20">
+      <Reveal>
+        <SectionHeading>Case Studies</SectionHeading>
+      </Reveal>
+      <div className="space-y-6">
+        {caseStudies.map((study) => (
+          <Reveal key={study.id}>
+            <CaseStudy
+              study={study}
+              open={openId === study.id}
+              onToggle={() => setOpenId((id) => (id === study.id ? null : study.id))}
+            />
+          </Reveal>
+        ))}
+      </div>
     </section>
   );
 }
@@ -146,24 +323,28 @@ function About() {
 function Experience() {
   return (
     <section id="experience" className="scroll-mt-20">
-      <SectionHeading>Professional Experience</SectionHeading>
-      <ol className="space-y-10 border-l-2 border-slate-200 pl-6">
+      <Reveal>
+        <SectionHeading>Professional Experience</SectionHeading>
+      </Reveal>
+      <ol className="space-y-10 border-l-2 border-slate-200 pl-6 dark:border-slate-800">
         {experience.map((job) => (
           <li key={`${job.company}-${job.role}`} className="relative">
-            <span className="absolute -left-[33px] top-1.5 h-4 w-4 rounded-full border-2 border-blue-800 bg-white" />
-            <div className="flex flex-col justify-between gap-1 md:flex-row md:items-baseline">
-              <h3 className="text-lg font-bold text-slate-900">
-                {job.role} <span className="font-normal text-slate-500">—</span>{' '}
-                <span className="text-blue-800">{job.company}</span>
-              </h3>
-              <span className="shrink-0 text-sm font-medium text-slate-500">{job.period}</span>
-            </div>
-            {job.context && <p className="mt-1 text-sm italic text-slate-600">{job.context}</p>}
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-700 marker:text-blue-800">
-              {job.points.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
+            <span className="absolute -left-[33px] top-1.5 h-4 w-4 rounded-full border-2 border-blue-800 bg-white dark:border-blue-400 dark:bg-slate-950" />
+            <Reveal>
+              <div className="flex flex-col justify-between gap-1 md:flex-row md:items-baseline">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  {job.role} <span className="font-normal text-slate-500">—</span>{' '}
+                  <span className="text-blue-800 dark:text-blue-400">{job.company}</span>
+                </h3>
+                <span className="shrink-0 text-sm font-medium text-slate-500 dark:text-slate-400">{job.period}</span>
+              </div>
+              {job.context && <p className="mt-1 text-sm italic text-slate-600 dark:text-slate-400">{job.context}</p>}
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-700 marker:text-blue-800 dark:text-slate-300 dark:marker:text-blue-400">
+                {job.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </Reveal>
           </li>
         ))}
       </ol>
@@ -174,21 +355,23 @@ function Experience() {
 function Skills() {
   return (
     <section id="skills" className="scroll-mt-20">
-      <SectionHeading>Technical Skills</SectionHeading>
-      <dl className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-        {skills.map(({ group, items }) => (
-          <div key={group} className="grid gap-2 p-4 md:grid-cols-[180px_1fr] md:gap-6">
-            <dt className="font-semibold text-slate-900">{group}</dt>
-            <dd className="flex flex-wrap gap-2">
-              {items.map((item) => (
-                <span key={item} className="rounded bg-blue-50 px-2.5 py-1 text-sm text-blue-900">
-                  {item}
-                </span>
-              ))}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <Reveal>
+        <SectionHeading>Technical Skills</SectionHeading>
+        <dl className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+          {skills.map(({ group, items }) => (
+            <div key={group} className="grid gap-2 p-4 md:grid-cols-[180px_1fr] md:gap-6">
+              <dt className="font-semibold text-slate-900 dark:text-white">{group}</dt>
+              <dd className="flex flex-wrap gap-2">
+                {items.map((item) => (
+                  <span key={item} className="rounded bg-blue-50 px-2.5 py-1 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-200">
+                    {item}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Reveal>
     </section>
   );
 }
@@ -196,36 +379,39 @@ function Skills() {
 function Projects() {
   return (
     <section id="projects" className="scroll-mt-20">
-      <SectionHeading>Projects</SectionHeading>
+      <Reveal>
+        <SectionHeading>Projects</SectionHeading>
+      </Reveal>
       <div className="grid gap-6 md:grid-cols-2">
         {projects.map((project) => (
-          <article
-            key={project.title}
-            className={`flex flex-col rounded-lg border bg-white p-6 transition-shadow hover:shadow-md ${
-              project.featured ? 'border-blue-800 md:col-span-2' : 'border-slate-200'
-            }`}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <h3 className="text-lg font-bold text-slate-900">{project.title}</h3>
-              {project.featured && (
-                <span className="rounded-full bg-blue-800 px-2.5 py-0.5 text-xs font-medium text-white">Featured</span>
-              )}
-            </div>
-            <p className="mt-1 text-sm font-medium text-blue-800">{project.stack.join(' · ')}</p>
-            <p className="mt-3 flex-1 text-slate-700">{project.description}</p>
-            <div className="mt-5 flex gap-4 text-sm font-medium">
-              {project.github && (
-                <a href={project.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-slate-700 hover:text-blue-800">
-                  <Github size={16} /> Code
-                </a>
-              )}
-              {project.live && (
-                <a href={project.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-slate-700 hover:text-blue-800">
-                  <ExternalLink size={16} /> Live demo
-                </a>
-              )}
-            </div>
-          </article>
+          <Reveal key={project.title} className={project.featured ? 'md:col-span-2' : ''}>
+            <article
+              className={`flex h-full flex-col rounded-lg border bg-white p-6 transition-all hover:-translate-y-0.5 hover:shadow-md dark:bg-slate-900 ${
+                project.featured ? 'border-blue-800 dark:border-blue-500' : 'border-slate-200 dark:border-slate-800'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">{project.title}</h3>
+                {project.featured && (
+                  <span className="rounded-full bg-blue-800 px-2.5 py-0.5 text-xs font-medium text-white dark:bg-blue-600">Featured</span>
+                )}
+              </div>
+              <p className="mt-1 text-sm font-medium text-blue-800 dark:text-blue-400">{project.stack.join(' · ')}</p>
+              <p className="mt-3 flex-1 text-slate-700 dark:text-slate-300">{project.description}</p>
+              <div className="mt-5 flex gap-4 text-sm font-medium">
+                {project.github && (
+                  <a href={project.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-slate-700 hover:text-blue-800 dark:text-slate-300 dark:hover:text-blue-400">
+                    <Github size={16} /> Code
+                  </a>
+                )}
+                {project.live && (
+                  <a href={project.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-slate-700 hover:text-blue-800 dark:text-slate-300 dark:hover:text-blue-400">
+                    <ExternalLink size={16} /> Live demo
+                  </a>
+                )}
+              </div>
+            </article>
+          </Reveal>
         ))}
       </div>
     </section>
@@ -235,14 +421,16 @@ function Projects() {
 function Education() {
   return (
     <section id="education" className="scroll-mt-20">
-      <SectionHeading>Education</SectionHeading>
-      <div className="flex flex-col justify-between gap-1 rounded-lg border border-slate-200 bg-white p-6 md:flex-row md:items-baseline">
-        <div>
-          <h3 className="text-lg font-bold text-slate-900">{education.degree}</h3>
-          <p className="mt-1 text-slate-600">{education.school}</p>
+      <Reveal>
+        <SectionHeading>Education</SectionHeading>
+        <div className="flex flex-col justify-between gap-1 rounded-lg border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 md:flex-row md:items-baseline">
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{education.degree}</h3>
+            <p className="mt-1 text-slate-600 dark:text-slate-400">{education.school}</p>
+          </div>
+          <span className="shrink-0 text-sm font-medium text-slate-500 dark:text-slate-400">{education.year}</span>
         </div>
-        <span className="shrink-0 text-sm font-medium text-slate-500">{education.year}</span>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -250,45 +438,49 @@ function Education() {
 function Contact() {
   return (
     <section id="contact" className="scroll-mt-20">
-      <SectionHeading>Contact</SectionHeading>
-      <div className="rounded-lg bg-slate-900 p-8 text-white md:p-12">
-        <h3 className="text-2xl font-bold md:text-3xl">Let’s build something together.</h3>
-        <p className="mt-3 max-w-2xl text-slate-300">
-          I’m open to full-stack roles working with React.js and ASP.NET Core. The fastest way to reach me is email.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3 text-sm font-medium">
-          <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2.5 text-slate-900 hover:bg-blue-50">
-            <Mail size={16} /> {profile.email}
-          </a>
-          <a href={`tel:${profile.phone.replace(/-/g, '')}`} className="inline-flex items-center gap-2 rounded-md border border-slate-600 px-4 py-2.5 hover:border-white">
-            <Phone size={16} /> {profile.phone}
-          </a>
-          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-slate-600 px-4 py-2.5 hover:border-white">
-            <Linkedin size={16} /> LinkedIn
-          </a>
-          <a href={profile.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-slate-600 px-4 py-2.5 hover:border-white">
-            <Github size={16} /> GitHub
-          </a>
+      <Reveal>
+        <SectionHeading>Contact</SectionHeading>
+        <div className="rounded-xl bg-slate-900 p-8 text-white dark:bg-blue-950 md:p-12">
+          <h3 className="text-2xl font-bold md:text-3xl">Let’s build something together.</h3>
+          <p className="mt-3 max-w-2xl text-slate-300">
+            I’m open to full-stack roles working with React.js and ASP.NET Core. The fastest way to reach me is email.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3 text-sm font-medium">
+            <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2.5 text-slate-900 hover:bg-blue-50">
+              <Mail size={16} /> {profile.email}
+            </a>
+            <a href={`tel:${profile.phone.replace(/-/g, '')}`} className="inline-flex items-center gap-2 rounded-md border border-slate-600 px-4 py-2.5 hover:border-white">
+              <Phone size={16} /> {profile.phone}
+            </a>
+            <a href={profile.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-slate-600 px-4 py-2.5 hover:border-white">
+              <Linkedin size={16} /> LinkedIn
+            </a>
+            <a href={profile.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-slate-600 px-4 py-2.5 hover:border-white">
+              <Github size={16} /> GitHub
+            </a>
+          </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
 
 export default function App() {
+  const [theme, toggleTheme] = useTheme();
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
-      <Header />
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased transition-colors dark:bg-slate-950 dark:text-slate-100">
+      <Header theme={theme} onToggleTheme={toggleTheme} />
       <Hero />
       <main className="mx-auto max-w-5xl space-y-20 px-6 py-20">
         <About />
+        <CaseStudies />
         <Experience />
         <Skills />
         <Projects />
         <Education />
         <Contact />
       </main>
-      <footer className="border-t border-slate-200 py-8 text-center text-sm text-slate-500">
+      <footer className="border-t border-slate-200 py-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
         © {new Date().getFullYear()} {profile.name}
       </footer>
     </div>

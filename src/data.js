@@ -138,3 +138,73 @@ export const education = {
   school: 'Global Institute of Technology and Management, Rohtak (Maharshi Dayanand University)',
   year: '2021',
 };
+
+export const caseStudies = [
+  {
+    id: 'project-hub',
+    title: 'Project Hub for Honda’s Manesar plant',
+    client: 'Honda Motorcycle & Scooter India · Net Connect Global',
+    role: 'Sole full-stack developer',
+    stack: ['React.js', 'ASP.NET Core', 'Oracle', 'Stored procedures'],
+    headline: 'Replaced spreadsheet-based project tracking with a platform for 5+ roles.',
+    problem:
+      'Projects at the plant were tracked in spreadsheets, with no single view of the project lifecycle, task ownership or approvals across the roles involved.',
+    approach: [
+      'Built the full platform alone: project lifecycle, task hierarchies and approval workflows for 5+ roles.',
+      'Designed a layered Controller → Service → Repository backend across 5+ Oracle entities with referential integrity and stored procedures.',
+      'Stopped duplicate records with three layers: debounced client-side checks, server-side validation and an Oracle UNIQUE constraint as the final guarantee.',
+      'Added OTP email verification through Oracle stored procedures, with an environment-aware bypass so QA could test in UAT safely.',
+    ],
+    flow: ['React.js UI', 'ASP.NET Core Controllers', 'Service layer', 'Repository layer', 'Oracle (stored procedures)'],
+    results: [
+      { value: '5+', label: 'Roles with approval workflows' },
+      { value: '5+', label: 'Oracle entities designed' },
+      { value: '1', label: 'Developer, end to end' },
+    ],
+  },
+  {
+    id: 'niit-modernization',
+    title: 'Modernizing 15 legacy ASPX modules for NIIT',
+    client: 'NIIT Limited · Tech Bliss Digital',
+    role: 'Led the modernization',
+    stack: ['ASP.NET Core', 'React.js', 'Redux', 'JWT / OAuth 2.0', 'Azure DevOps'],
+    headline: 'Cut page load time 50% and API response time 60%.',
+    problem:
+      'Fifteen legacy ASP.NET Web Forms (ASPX) modules were slow, hard to change and could not be released safely without downtime.',
+    approach: [
+      'Rebuilt the modules on ASP.NET Core and React.js, with versioned REST endpoints secured by JWT/OAuth 2.0.',
+      'Created a reusable Redux component library that the team adopted as its standard.',
+      'Shipped weekly zero-downtime releases through Azure DevOps Pipelines, using an API gateway to route traffic during rollout.',
+      'Drove SOLID and clean-architecture adoption through structured code review, reducing repeat PR feedback.',
+    ],
+    flow: ['React.js + Redux', 'API gateway', 'Versioned REST APIs (JWT)', 'ASP.NET Core services', 'Azure DevOps CI/CD'],
+    results: [
+      { value: '3s → 1.5s', label: 'Page load time' },
+      { value: '500 → 200ms', label: 'API response time' },
+      { value: '15', label: 'Modules modernized' },
+    ],
+  },
+  {
+    id: 'smart-factory',
+    title: 'SmartFactoryPipeline: real-time machine telemetry',
+    client: 'Personal project · open source',
+    role: 'Designer and developer',
+    stack: ['.NET 8', 'ASP.NET Core', 'Azure Service Bus', 'EF Core', 'Oracle 19c'],
+    headline: 'Moves PLC machine data from the shop floor to the database through a message queue.',
+    problem:
+      'Machine readings from PLCs need to be captured reliably and stored for analysis without tying the plant to a single, fragile point-to-point integration.',
+    approach: [
+      'An ASP.NET Core API ingests PLC machine readings.',
+      'Each reading is published to an Azure Service Bus queue, decoupling producers from consumers.',
+      'Readings are persisted to Oracle 19c through EF Core.',
+      'Builds on three years of real-time industrial work with Modbus, SCADA and MES systems.',
+    ],
+    flow: ['PLC machine data', 'ASP.NET Core API', 'Azure Service Bus queue', 'EF Core', 'Oracle 19c'],
+    results: [
+      { value: '.NET 8', label: 'Modern runtime' },
+      { value: 'Queue-based', label: 'Decoupled ingestion' },
+      { value: 'Open source', label: 'Code on GitHub' },
+    ],
+    github: 'https://github.com/M-Mikey/SmartFactoryPipeline',
+  },
+];
