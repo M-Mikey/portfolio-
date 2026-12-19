@@ -108,6 +108,20 @@ export const projects = [
     github: 'https://github.com/M-Mikey/SmartFactoryPipeline',
   },
   {
+    title: 'PharmacyApp',
+    stack: ['ASP.NET Core 8', 'REST API', 'JavaScript', 'Layered architecture'],
+    description:
+      'Pharmacy stock and sales app: an ASP.NET Core 8 REST API with controllers, services, repositories and error-handling middleware, plus a vanilla JS single-page frontend. Medicine CRUD with search, and sales that update stock automatically.',
+    github: 'https://github.com/M-Mikey/PharmacyApp',
+  },
+  {
+    title: 'SmartAppointmentAPI',
+    stack: ['.NET 8', 'ASP.NET Core Identity', 'JWT', 'EF Core', 'SQL Server'],
+    description:
+      'Appointment-booking API foundation with secure sign-up and login: ASP.NET Core Identity, signed JWTs, role-restricted registration, account lockout and Swagger with bearer auth.',
+    github: 'https://github.com/M-Mikey/SmartAppointmentAPI',
+  },
+  {
     title: 'LegacyLift',
     stack: ['React 18', 'TypeScript', 'Vite', 'Tailwind CSS', 'TanStack Query'],
     description:
