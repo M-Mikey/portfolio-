@@ -119,7 +119,6 @@ export const projects = [
     stack: ['.NET 8', 'ASP.NET Core Identity', 'JWT', 'EF Core', 'SQL Server'],
     description:
       'Appointment-booking API foundation with secure sign-up and login: ASP.NET Core Identity, signed JWTs, role-restricted registration, account lockout and Swagger with bearer auth.',
-    github: 'https://github.com/M-Mikey/SmartAppointmentAPI',
   },
   {
     title: 'LegacyLift',
