@@ -8,9 +8,11 @@ import {
   Linkedin,
   Mail,
   MapPin,
+  Menu,
   Moon,
   Phone,
   Sun,
+  X,
 } from 'lucide-react';
 import { caseStudies, education, experience, profile, projects, skills, stats } from './data';
 
@@ -76,6 +78,20 @@ function SectionHeading({ children }) {
 
 function Header({ theme, onToggleTheme }) {
   const [active, setActive] = useState('about');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -97,7 +113,7 @@ function Header({ theme, onToggleTheme }) {
         <a href="#top" className="font-bold tracking-tight text-slate-900 dark:text-white">
           {profile.name}
         </a>
-        <nav className="hidden gap-6 text-sm lg:flex">
+        <nav aria-label="Main" className="hidden gap-6 text-sm lg:flex">
           {sections.map(({ id, label }) => (
             <a
               key={id}
@@ -126,8 +142,39 @@ function Header({ theme, onToggleTheme }) {
           >
             <Download size={16} /> Resume
           </a>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            className="rounded-md p-2 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
+          >
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </div>
+      <nav
+        id="mobile-menu"
+        aria-label="Mobile"
+        className={`absolute inset-x-0 top-full border-b border-slate-200 bg-white px-6 py-2 shadow-lg dark:border-slate-800 dark:bg-slate-950 lg:hidden ${
+          menuOpen ? '' : 'hidden'
+        }`}
+      >
+        {sections.map(({ id, label }) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            onClick={() => setMenuOpen(false)}
+            className={`block rounded-md px-2 py-3 text-base hover:bg-slate-100 dark:hover:bg-slate-800 ${
+              active === id ? 'font-semibold text-blue-800 dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'
+            }`}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
     </header>
   );
 }
@@ -409,6 +456,7 @@ function Projects() {
                     <ExternalLink size={16} /> Live demo
                   </a>
                 )}
+                {project.note && <span className="text-slate-600 dark:text-slate-400">{project.note}</span>}
               </div>
             </article>
           </Reveal>
@@ -469,9 +517,15 @@ export default function App() {
   const [theme, toggleTheme] = useTheme();
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased transition-colors dark:bg-slate-950 dark:text-slate-100">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30 focus:rounded-md focus:bg-blue-800 focus:px-4 focus:py-2 focus:text-white"
+      >
+        Skip to main content
+      </a>
       <Header theme={theme} onToggleTheme={toggleTheme} />
       <Hero />
-      <main className="mx-auto max-w-5xl space-y-20 px-6 py-20">
+      <main id="main" tabIndex={-1} className="scroll-mt-16 outline-none mx-auto max-w-5xl space-y-20 px-6 py-20">
         <About />
         <CaseStudies />
         <Experience />
