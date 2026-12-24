@@ -100,11 +100,21 @@ export const experience = [
 
 export const projects = [
   {
+    title: 'ProjectFlow',
+    featured: true,
+    stack: ['React 19', 'React Router', 'Bootstrap', 'In-browser mock API'],
+    description:
+      'Project management and approval app you can try without signing up. Pick a role, then create a project, approve it, accept it and complete its tasks. The demo has no server: a mock API in the browser applies the workflow rules and keeps each visitor’s data private.',
+    image: { src: '/projectflow.webp', alt: 'ProjectFlow projects page: six project cards, each showing its stage from approval to done', width: 1600, height: 946 },
+    live: 'https://projectflow-demo.vercel.app',
+    note: 'Code walkthrough on request',
+  },
+  {
     title: 'SmartFactoryPipeline',
     featured: true,
     stack: ['.NET 8', 'ASP.NET Core', 'Azure Service Bus', 'EF Core', 'Oracle 19c'],
     description:
-      'Real-time industrial telemetry pipeline: an ASP.NET Core API ingests PLC machine data, publishes it to Azure Service Bus and persists it to Oracle through EF Core.',
+      'Industrial telemetry ingestion API: an ASP.NET Core service accepts machine readings and publishes them to an Azure Service Bus queue. The EF Core and Oracle data model is in place; the queue consumer that writes readings to the database is the next step.',
     github: 'https://github.com/M-Mikey/SmartFactoryPipeline',
   },
   {
@@ -119,30 +129,22 @@ export const projects = [
     stack: ['.NET 8', 'ASP.NET Core Identity', 'JWT', 'EF Core', 'SQL Server'],
     description:
       'Appointment-booking API foundation with secure sign-up and login: ASP.NET Core Identity, signed JWTs, role-restricted registration, account lockout and Swagger with bearer auth.',
+    note: 'Private repository, walkthrough on request',
   },
   {
     title: 'LegacyLift',
     stack: ['React 18', 'TypeScript', 'Vite', 'Tailwind CSS', 'TanStack Query'],
     description:
-      'A tool for migrating legacy ASP.NET Web Forms (.aspx) pages to React: upload pages, track migration jobs and review the generated code.',
-    live: 'https://legacy-lift-ui.vercel.app',
+      'Frontend for a tool that migrates legacy ASP.NET Web Forms (.aspx) pages to React: screens to upload pages, track migration jobs and review the generated code. Needs its API running locally.',
     github: 'https://github.com/M-Mikey/LegacyLift',
   },
   {
     title: 'Enterprise Dashboard',
     stack: ['React 18', 'Recharts', 'Framer Motion', 'Vite'],
     description:
-      'Real-time monitoring dashboard with live system metrics, charts, and a notification center with filtering and search.',
+      'Monitoring dashboard UI with auto-updating metrics, charts, and a notification center with filtering and search. The demo runs on simulated data.',
     live: 'https://notification-dashboard-react.vercel.app',
     github: 'https://github.com/M-Mikey/enterprise-dashboard-react',
-  },
-  {
-    title: 'Project Management System',
-    stack: ['React.js', 'ASP.NET Core', 'JWT', 'REST APIs'],
-    description:
-      'Project tracking app with role-based access, task approval workflows and a dashboard view.',
-    live: 'https://pmt-amber-psi.vercel.app',
-    github: 'https://github.com/M-Mikey/ProjectManagementSystem',
   },
 ];
 
@@ -174,6 +176,8 @@ export const caseStudies = [
       { value: '5+', label: 'Oracle entities designed' },
       { value: '1', label: 'Developer, end to end' },
     ],
+    live: 'https://projectflow-demo.vercel.app',
+    liveLabel: 'Try the demo version (fictional data)',
   },
   {
     id: 'niit-modernization',
@@ -199,20 +203,20 @@ export const caseStudies = [
   },
   {
     id: 'smart-factory',
-    title: 'SmartFactoryPipeline: real-time machine telemetry',
+    title: 'SmartFactoryPipeline: queue-based machine telemetry',
     client: 'Personal project · open source',
     role: 'Designer and developer',
     stack: ['.NET 8', 'ASP.NET Core', 'Azure Service Bus', 'EF Core', 'Oracle 19c'],
-    headline: 'Moves PLC machine data from the shop floor to the database through a message queue.',
+    headline: 'Takes machine readings in through an API and hands them to a message queue.',
     problem:
       'Machine readings from PLCs need to be captured reliably and stored for analysis without tying the plant to a single, fragile point-to-point integration.',
     approach: [
-      'An ASP.NET Core API ingests PLC machine readings.',
+      'An ASP.NET Core API accepts machine readings.',
       'Each reading is published to an Azure Service Bus queue, decoupling producers from consumers.',
-      'Readings are persisted to Oracle 19c through EF Core.',
+      'Modeled the readings in EF Core with an Oracle 19c migration. The consumer that reads the queue and saves to Oracle is not built yet.',
       'Builds on three years of real-time industrial work with Modbus, SCADA and MES systems.',
     ],
-    flow: ['PLC machine data', 'ASP.NET Core API', 'Azure Service Bus queue', 'EF Core', 'Oracle 19c'],
+    flow: ['Machine readings', 'ASP.NET Core API', 'Azure Service Bus queue', 'Consumer (planned)', 'Oracle 19c (planned)'],
     results: [
       { value: '.NET 8', label: 'Modern runtime' },
       { value: 'Queue-based', label: 'Decoupled ingestion' },
