@@ -297,16 +297,28 @@ function CaseStudy({ study, open, onToggle }) {
             </div>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={open}
-          aria-controls={panelId}
-          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-800 hover:underline dark:text-blue-400"
-        >
-          {open ? 'Hide case study' : 'Read case study'}
-          <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
-        </button>
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={open}
+            aria-controls={panelId}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-800 hover:underline dark:text-blue-400"
+          >
+            {open ? 'Hide case study' : 'Read case study'}
+            <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+          </button>
+          {study.live && (
+            <a
+              href={study.live}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-800 hover:underline dark:text-blue-400"
+            >
+              <ExternalLink size={16} /> {study.liveLabel}
+            </a>
+          )}
+        </div>
       </div>
       <div id={panelId} hidden={!open} className="border-t border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-950 md:p-8">
         <div className="grid gap-8 md:grid-cols-2">

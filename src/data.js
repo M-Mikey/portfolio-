@@ -176,6 +176,8 @@ export const caseStudies = [
       { value: '5+', label: 'Oracle entities designed' },
       { value: '1', label: 'Developer, end to end' },
     ],
+    live: 'https://projectflow-demo.vercel.app',
+    liveLabel: 'Try the demo version (fictional data)',
   },
   {
     id: 'niit-modernization',
