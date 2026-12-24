@@ -437,6 +437,13 @@ function Projects() {
                 project.featured ? 'border-blue-800 dark:border-blue-500' : 'border-slate-200 dark:border-slate-800'
               }`}
             >
+              {project.image && (
+                <img
+                  {...project.image}
+                  loading="lazy"
+                  className="mb-5 h-auto w-full rounded-md border border-slate-200 dark:border-slate-700"
+                />
+              )}
               <div className="flex items-start justify-between gap-4">
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white">{project.title}</h3>
                 {project.featured && (

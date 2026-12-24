@@ -100,6 +100,16 @@ export const experience = [
 
 export const projects = [
   {
+    title: 'ProjectFlow',
+    featured: true,
+    stack: ['React 19', 'React Router', 'Bootstrap', 'In-browser mock API'],
+    description:
+      'Project management and approval app you can try without signing up. Pick a role, then create a project, approve it, accept it and complete its tasks. The demo has no server: a mock API in the browser applies the workflow rules and keeps each visitor’s data private.',
+    image: { src: '/projectflow.webp', alt: 'ProjectFlow projects page: six project cards, each showing its stage from approval to done', width: 1600, height: 946 },
+    live: 'https://projectflow-demo.vercel.app',
+    note: 'Code walkthrough on request',
+  },
+  {
     title: 'SmartFactoryPipeline',
     featured: true,
     stack: ['.NET 8', 'ASP.NET Core', 'Azure Service Bus', 'EF Core', 'Oracle 19c'],
